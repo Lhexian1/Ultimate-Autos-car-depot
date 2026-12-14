@@ -1,0 +1,8 @@
+{
+  "name": "Ultimate Autos NG",
+  "description": "Independent luxury and executive automotive dealership specializing in Lexus, BMW, Mercedes-Benz, Toyota, and Acura vehicles in Lagos, Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

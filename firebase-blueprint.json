@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Automotive inventory listing in Ultimate Autos NG",
+      "type": "object",
+      "properties": {
+        "listingRef": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "make": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "year": {
+          "type": "integer"
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["Foreign Used", "Locally Used"]
+        },
+        "bodyType": {
+          "type": "string",
+          "enum": ["SUV", "Sedan", "Luxury", "Coupe", "Convertible", "Truck", "Hatchback"]
+        },
+        "isLuxury": {
+          "type": "boolean"
+        },
+        "priceNgn": {
+          "type": "number"
+        },
+        "mileageKm": {
+          "type": "number"
+        },
+        "transmission": {
+          "type": "string",
+          "enum": ["Automatic", "Manual", "CVT"]
+        },
+        "fuelType": {
+          "type": "string",
+          "enum": ["Petrol", "Hybrid", "Diesel", "Electric"]
+        },
+        "engineCapacity": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "exteriorColor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "interiorColor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "images": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "Sold"]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "listingRef",
+        "make",
+        "model",
+        "year",
+        "condition",
+        "bodyType",
+        "isLuxury",
+        "priceNgn",
+        "mileageKm",
+        "transmission",
+        "fuelType",
+        "engineCapacity",
+        "exteriorColor",
+        "interiorColor",
+        "description",
+        "images",
+        "status",
+        "featured",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer vehicle request or contact enquiry submitted on the site",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["vehicle_request", "contact", "vehicle_enquiry"]
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "preferredMake": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "preferredModel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "condition": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "preferredYear": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "budgetRange": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "vehicleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "vehicleTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "consent": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Follow-up", "Completed", "Closed"]
+        },
+        "internalNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "fullName",
+        "phone",
+        "consent",
+        "status",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Managed dealership website copy, FAQs, and contact configuration",
+      "type": "object",
+      "properties": {
+        "announcementText": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "heroHeadline": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "heroDescription": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "businessDescription": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sundayHours": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "googleRating": {
+          "type": "number"
+        },
+        "googleReviewCount": {
+          "type": "integer"
+        },
+        "googleReviewsUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "faqs": {
+          "type": "array"
+        },
+        "reviews": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "announcementText",
+        "heroHeadline",
+        "heroDescription",
+        "businessDescription",
+        "phone",
+        "whatsapp",
+        "location",
+        "sundayHours",
+        "googleRating",
+        "googleReviewCount",
+        "faqs",
+        "reviews",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized dealership administrator UID marker",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": {
+        "$ref": "#/entities/Vehicle"
+      },
+      "description": "Publicly browsable dealership vehicles; admin-managed writes"
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/Enquiry"
+      },
+      "description": "Customer vehicle requests and contact enquiries; visitor create, admin read/update/delete"
+    },
+    "/site_content/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContent"
+      },
+      "description": "Dealership editable website content and FAQs"
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized dealership administrators"
+    }
+  }
+}

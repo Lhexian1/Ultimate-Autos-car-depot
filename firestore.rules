@@ -1,0 +1,207 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connectivity check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'alexanderdivine441@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll([
+        'listingRef', 'make', 'model', 'year', 'condition', 'bodyType',
+        'isLuxury', 'priceNgn', 'mileageKm', 'transmission', 'fuelType',
+        'engineCapacity', 'exteriorColor', 'interiorColor', 'description',
+        'images', 'status', 'featured', 'isDemo', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'listingRef', 'make', 'model', 'year', 'condition', 'bodyType',
+        'isLuxury', 'priceNgn', 'mileageKm', 'transmission', 'fuelType',
+        'engineCapacity', 'exteriorColor', 'interiorColor', 'description',
+        'images', 'status', 'featured', 'isDemo', 'createdAt', 'updatedAt'
+      ]) &&
+      data.listingRef is string && data.listingRef.size() >= 1 && data.listingRef.size() <= 40 && data.listingRef.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.make is string && data.make.size() >= 1 && data.make.size() <= 60 &&
+      data.model is string && data.model.size() >= 1 && data.model.size() <= 80 &&
+      data.year is int && data.year >= 1980 && data.year <= 2030 &&
+      data.condition in ['Foreign Used', 'Locally Used'] &&
+      data.bodyType in ['SUV', 'Sedan', 'Luxury', 'Coupe', 'Convertible', 'Truck', 'Hatchback'] &&
+      data.isLuxury is bool &&
+      data.priceNgn is number && data.priceNgn >= 0 && data.priceNgn <= 5000000000 &&
+      data.mileageKm is number && data.mileageKm >= 0 && data.mileageKm <= 2000000 &&
+      data.transmission in ['Automatic', 'Manual', 'CVT'] &&
+      data.fuelType in ['Petrol', 'Hybrid', 'Diesel', 'Electric'] &&
+      data.engineCapacity is string && data.engineCapacity.size() <= 40 &&
+      data.exteriorColor is string && data.exteriorColor.size() <= 40 &&
+      data.interiorColor is string && data.interiorColor.size() <= 40 &&
+      data.description is string && data.description.size() <= 2000 &&
+      data.images is list && data.images.size() <= 10 &&
+      (data.images.size() == 0 || (data.images[0] is string && data.images[0].size() <= 2048)) &&
+      data.status in ['Available', 'Sold'] &&
+      data.featured is bool &&
+      data.isDemo is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+        'type', 'fullName', 'phone', 'consent', 'status', 'internalNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'type', 'fullName', 'phone', 'whatsapp', 'email',
+        'preferredMake', 'preferredModel', 'condition', 'preferredYear',
+        'budgetRange', 'vehicleId', 'vehicleTitle', 'message',
+        'consent', 'status', 'internalNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.type in ['vehicle_request', 'contact', 'vehicle_enquiry'] &&
+      data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+      data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+      (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 30)) &&
+      (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+      (!('preferredMake' in data) || (data.preferredMake is string && data.preferredMake.size() <= 60)) &&
+      (!('preferredModel' in data) || (data.preferredModel is string && data.preferredModel.size() <= 80)) &&
+      (!('condition' in data) || (data.condition is string && data.condition.size() <= 30)) &&
+      (!('preferredYear' in data) || (data.preferredYear is string && data.preferredYear.size() <= 20)) &&
+      (!('budgetRange' in data) || (data.budgetRange is string && data.budgetRange.size() <= 60)) &&
+      (!('vehicleId' in data) || (data.vehicleId is string && data.vehicleId.size() <= 128)) &&
+      (!('vehicleTitle' in data) || (data.vehicleTitle is string && data.vehicleTitle.size() <= 160)) &&
+      (!('message' in data) || (data.message is string && data.message.size() <= 2000)) &&
+      data.consent == true &&
+      data.status in ['New', 'Contacted', 'Follow-up', 'Completed', 'Closed'] &&
+      data.internalNotes is string && data.internalNotes.size() <= 2000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+        'announcementText', 'heroHeadline', 'heroDescription', 'businessDescription',
+        'phone', 'whatsapp', 'location', 'sundayHours', 'googleRating',
+        'googleReviewCount', 'faqs', 'reviews', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'announcementText', 'heroHeadline', 'heroDescription', 'businessDescription',
+        'phone', 'whatsapp', 'location', 'sundayHours', 'googleRating',
+        'googleReviewCount', 'googleReviewsUrl', 'faqs', 'reviews', 'updatedAt'
+      ]) &&
+      data.announcementText is string && data.announcementText.size() <= 200 &&
+      data.heroHeadline is string && data.heroHeadline.size() <= 140 &&
+      data.heroDescription is string && data.heroDescription.size() <= 400 &&
+      data.businessDescription is string && data.businessDescription.size() <= 600 &&
+      data.phone is string && data.phone.size() <= 30 &&
+      data.whatsapp is string && data.whatsapp.size() <= 30 &&
+      data.location is string && data.location.size() <= 200 &&
+      data.sundayHours is string && data.sundayHours.size() <= 80 &&
+      data.googleRating is number && data.googleRating >= 0 && data.googleRating <= 5 &&
+      data.googleReviewCount is int && data.googleReviewCount >= 0 &&
+      (!('googleReviewsUrl' in data) || (data.googleReviewsUrl is string && data.googleReviewsUrl.size() <= 500)) &&
+      data.faqs is list && data.faqs.size() <= 20 &&
+      data.reviews is list && data.reviews.size() <= 10 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.role == 'admin' &&
+      data.createdAt is timestamp;
+    }
+
+    // Vehicles collection
+    match /vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(vehicleId) &&
+        isValidVehicle(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(vehicleId);
+    }
+
+    // Enquiries collection (PII isolated to Admins)
+    match /enquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().internalNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'internalNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // Managed website content
+    match /site_content/{docId} {
+      allow get: if docId == 'main';
+      allow create: if isAdmin() &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Admin role markers
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin()) && isValidId(uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}
